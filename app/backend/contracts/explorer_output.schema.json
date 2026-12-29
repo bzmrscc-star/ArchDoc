@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ExplorerOutput",
+  "description": "探索 Agent 的结构化输出契约。提示词与解析代码都从本文件生成，禁止两处各写一份字段清单。",
+  "type": "object",
+  "required": ["duty", "callEdges", "uncertain"],
+  "additionalProperties": false,
+  "properties": {
+    "duty": {
+      "type": "string",
+      "description": "该模块在全库中的位置与承担的工作，一段自然语言，不得超过 300 字",
+      "minLength": 10
+    },
+    "abstractions": {
+      "type": "array",
+      "description": "关键抽象：类或接口及其职责",
+      "items": {
+        "type": "object",
+        "required": ["name", "duty"],
+        "properties": {
+          "name": {"type": "string", "description": "类名或接口名"},
+          "kind": {"type": "string", "enum": ["class", "interface", "enum", "trait"], "description": "抽象类型"},
+          "duty": {"type": "string", "description": "该抽象承担的责任，一句话"},
+          "file": {"type": "string", "description": "所在文件，相对仓库根"},
+          "line": {"type": "integer", "description": "定义所在行号"}
+        }
+      }
+    },
+    "apis": {
+      "type": "array",
+      "description": "对外接口：可被其他模块或使用者调用的入口",
+      "items": {
+        "type": "object",
+        "required": ["signature"],
+        "properties": {
+          "signature": {"type": "string", "description": "方法签名或 HTTP 路由"},
+          "kind": {"type": "string", "enum": ["method", "http", "event"]},
+          "file": {"type": "string"},
+          "line": {"type": "integer"}
+        }
+      }
+    },
+    "callEdges": {
+      "type": "array",
+      "description": "调用边，每条必须带证据行号",
+      "items": {
+        "type": "object",
+        "required": ["caller", "callee", "type", "evidenceFile", "evidenceLine"],
+        "properties": {
+          "caller": {"type": "string", "description": "调用方全限定名"},
+          "callee": {"type": "string", "description": "被调用方全限定名"},
+          "type": {"type": "string", "enum": ["direct", "indirect", "dynamic"], "description": "直接调用 / 间接调用 / 反射或动态调用"},
+          "evidenceFile": {"type": "string", "description": "证据所在文件"},
+          "evidenceLine": {"type": "integer", "description": "证据所在行号，必须真实存在"}
+        }
+      }
+    },
+    "uncertain": {
+      "type": "array",
+      "description": "不确定事项：拿不准就写在这里，不要编造确定结论",
+      "items": {
+        "type": "object",
+        "required": ["subject", "reason"],
+        "properties": {
+          "subject": {"type": "string", "description": "拿不准的对象"},
+          "reason": {"type": "string", "description": "为什么拿不准"},
+          "kind": {"type": "string", "enum": ["dynamic", "reflection", "di", "missing_context"]},
+          "file": {"type": "string"},
+          "line": {"type": "integer"}
+        }
+      }
+    },
+    "dataFlow": {
+      "type": "array",
+      "description": "数据流要点，每条一句话",
+      "items": {"type": "string"}
+    }
+  }
+}
