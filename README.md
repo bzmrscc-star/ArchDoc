@@ -1,4 +1,3 @@
-# ArchDoc
 # ArchDoc —— 陌生代码库架构文档生成系统
 
 一次分析产出四份交付物：**架构文档（docx / md）、调用图（json / dot）、矛盾清单（md / docx）、分区结果（zones.json）**。
